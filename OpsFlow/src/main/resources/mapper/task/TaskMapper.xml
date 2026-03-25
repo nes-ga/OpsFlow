@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.nes.OpsFlow.mapper.TaskMapper">
+
+    <insert id="insert" parameterType="com.nes.OpsFlow.domain.Task"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tasks (
+            title,
+            description,
+            task_type,
+            target_system,
+            status,
+            priority,
+            requester_id,
+            assignee_id,
+            due_at,
+            started_at,
+            completed_at,
+            deleted_yn
+        ) VALUES (
+                     #{title},
+                     #{description},
+                     #{taskType},
+                     #{targetSystem},
+                     #{status},
+                     #{priority},
+                     #{requesterId},
+                     #{assigneeId},
+                     #{dueAt},
+                     #{startedAt},
+                     #{completedAt},
+                     'N'
+                 )
+    </insert>
+
+    <select id="findAll" resultType="com.nes.OpsFlow.dto.TaskListResponse">
+        SELECT
+            id,
+            title,
+            task_type,
+            target_system,
+            status,
+            priority,
+            assignee_id,
+            due_at,
+            created_at
+        FROM tasks
+        WHERE deleted_yn = 'N'
+        ORDER BY id DESC
+    </select>
+
+    <select id="search" parameterType="com.nes.OpsFlow.dto.TaskSearchParam" resultType="com.nes.OpsFlow.dto.TaskListResponse">
+        SELECT
+        id,
+        title,
+        task_type,
+        target_system,
+        status,
+        priority,
+        requester_id,
+        assignee_id,
+        due_at,
+        created_at
+        FROM tasks
+        <where>
+            deleted_yn = 'N'
+
+            <if test="condition.keyword != null and condition.keyword != ''">
+                AND (
+                title LIKE CONCAT('%', #{condition.keyword}, '%')
+                OR description LIKE CONCAT('%', #{condition.keyword}, '%')
+                )
+            </if>
+
+            <if test="condition.status != null and condition.status != ''">
+                AND status = #{condition.status}
+            </if>
+
+            <if test="condition.taskType != null and condition.taskType != ''">
+                AND task_type = #{condition.taskType}
+            </if>
+
+            <if test="condition.targetSystem != null and condition.targetSystem != ''">
+                AND target_system = #{condition.targetSystem}
+            </if>
+
+            <if test="condition.requesterId != null">
+                AND requester_id = #{condition.requesterId}
+            </if>
+
+            <if test="condition.assigneeId != null">
+                AND assignee_id = #{condition.assigneeId}
+            </if>
+
+            <if test="condition.priority != null and condition.priority != ''">
+                AND priority = #{condition.priority}
+            </if>
+
+            <if test="condition.startDate != null">
+                AND created_at &gt;= CONCAT(#{condition.startDate}, ' 00:00:00')
+            </if>
+
+            <if test="condition.endDate != null">
+                AND created_at &lt; DATE_ADD(CONCAT(#{condition.endDate}, ' 00:00:00'), INTERVAL 1 DAY)
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{size} OFFSET #{offset}
+
+    </select>
+
+    <select id="count" parameterType="com.nes.OpsFlow.dto.TaskSearchParam" resultType="long">
+        SELECT COUNT(*)
+        FROM tasks
+        <where>
+            deleted_yn = 'N'
+
+            <if test="condition.keyword != null and condition.keyword != ''">
+                AND (
+                title LIKE CONCAT('%', #{condition.keyword}, '%')
+                OR description LIKE CONCAT('%', #{condition.keyword}, '%')
+                )
+            </if>
+
+            <if test="condition.status != null and condition.status != ''">
+                AND status = #{condition.status}
+            </if>
+
+            <if test="condition.taskType != null and condition.taskType != ''">
+                AND task_type = #{condition.taskType}
+            </if>
+
+            <if test="condition.targetSystem != null and condition.targetSystem != ''">
+                AND target_system = #{condition.targetSystem}
+            </if>
+
+            <if test="condition.requesterId != null">
+                AND requester_id = #{condition.requesterId}
+            </if>
+
+            <if test="condition.assigneeId != null">
+                AND assignee_id = #{condition.assigneeId}
+            </if>
+
+            <if test="condition.priority != null and condition.priority != ''">
+                AND priority = #{condition.priority}
+            </if>
+
+            <if test="condition.startDate != null">
+                AND created_at &gt;= CONCAT(#{condition.startDate}, ' 00:00:00')
+            </if>
+
+            <if test="condition.endDate != null">
+                AND created_at &lt; DATE_ADD(CONCAT(#{condition.endDate}, ' 00:00:00'), INTERVAL 1 DAY)
+            </if>
+        </where>
+    </select>
+
+    <select id="findDetailById" resultType="com.nes.OpsFlow.dto.TaskDetailResponse">
+        SELECT
+            id,
+            title,
+            description,
+            task_type,
+            target_system,
+            status,
+            priority,
+            assignee_id,
+            due_at,
+            started_at,
+            completed_at,
+            created_at,
+            updated_at
+        FROM tasks
+        WHERE id = #{taskId}
+          AND deleted_yn = 'N'
+    </select>
+
+    <select id="findById" resultType="com.nes.OpsFlow.domain.Task">
+        SELECT
+            id,
+            title,
+            description,
+            task_type,
+            target_system,
+            status,
+            priority,
+            assignee_id,
+            due_at,
+            started_at,
+            completed_at,
+            deleted_yn,
+            created_at,
+            updated_at
+        FROM tasks
+        WHERE id = #{taskId}
+          AND deleted_yn = 'N'
+    </select>
+
+    <update id="update" parameterType="com.nes.OpsFlow.domain.Task">
+        UPDATE tasks
+        SET
+            title = #{title},
+            description = #{description},
+            task_type = #{taskType},
+            target_system = #{targetSystem},
+            priority = #{priority},
+            assignee_id = #{assigneeId},
+            due_at = #{dueAt}
+        WHERE id = #{id}
+          AND deleted_yn = 'N'
+    </update>
+
+    <update id="updateStatus" parameterType="com.nes.OpsFlow.domain.Task">
+        update tasks
+        set
+            status = #{status},
+            started_at = #{startedAt},
+            completed_at = #{completedAt}
+        where id = #{id}
+        and deleted_yn = 'N'
+
+    </update>
+
+    <update id="softDelete">
+        UPDATE tasks
+        SET deleted_yn = 'Y'
+        WHERE id = #{taskId}
+          AND deleted_yn = 'N'
+    </update>
+
+</mapper>

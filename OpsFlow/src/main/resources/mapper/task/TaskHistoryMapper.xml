@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.nes.OpsFlow.mapper.TaskHistoryMapper">
+
+    <insert id="insert" parameterType="com.nes.OpsFlow.domain.TaskHistory"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO task_histories (
+            task_id,
+            action_type,
+            before_value,
+            after_value,
+            action_note,
+            actor_id
+        ) VALUES (
+                     #{taskId},
+                     #{actionType},
+                     #{beforeValue},
+                     #{afterValue},
+                     #{actionNote},
+                     #{actorId}
+                 )
+    </insert>
+
+    <select id="findByTaskId" resultType="com.nes.OpsFlow.dto.TaskHistoryResponse">
+        SELECT
+            id,
+            task_id,
+            action_type,
+            before_value,
+            after_value,
+            action_note,
+            actor_id,
+            created_at
+        FROM task_histories
+        WHERE task_id = #{taskId}
+        ORDER BY id DESC
+    </select>
+
+</mapper>
